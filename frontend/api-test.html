@@ -1,0 +1,120 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+  <meta charset="UTF-8">
+  <title>GAS API 動作確認</title>
+  <style>
+    body { font-family: sans-serif; padding: 20px; max-width: 800px; margin: 0 auto; }
+    h1 { color: #333; }
+    .test { margin: 16px 0; padding: 12px; border: 1px solid #ddd; border-radius: 4px; }
+    .pass { background: #e8f5e9; border-color: #4caf50; }
+    .fail { background: #ffebee; border-color: #f44336; }
+    .pending { background: #fff3e0; border-color: #ff9800; }
+    pre { background: #f5f5f5; padding: 8px; overflow-x: auto; font-size: 12px; }
+    button { padding: 8px 16px; margin: 4px; cursor: pointer; }
+    #results { margin-top: 20px; }
+  </style>
+</head>
+<body>
+  <h1>GAS API 動作確認</h1>
+  <p>ベースURL: <code id="baseUrl"></code></p>
+  <button id="runTests">テスト実行</button>
+  <div id="results"></div>
+
+  <script>
+    const GAS_URL = 'https://script.google.com/macros/s/AKfycbz-rn1iVTU4hgWMGVpDbaf8uOKSENnZcaYu-Buad5Fb_PS1tHEbJwR9uhvOYOj-K2E/exec';
+
+    document.getElementById('baseUrl').textContent = GAS_URL;
+
+    async function runTests() {
+      const results = document.getElementById('results');
+      results.innerHTML = '<p>テスト実行中...</p>';
+
+      const tests = [];
+
+      // Test 1: GET without id -> ID_REQUIRED
+      try {
+        const r1 = await fetch(GAS_URL);
+        const d1 = await r1.json();
+        const pass1 = d1.error === 'ID_REQUIRED' && d1.message && d1.message.includes('id');
+        tests.push({
+          name: 'GET (idなし) → ID_REQUIRED',
+          pass: pass1,
+          result: JSON.stringify(d1, null, 2)
+        });
+      } catch (e) {
+        tests.push({ name: 'GET (idなし)', pass: false, result: 'Error: ' + e.message });
+      }
+
+      // Test 2: GET with non-existent id -> ID_NOT_FOUND
+      try {
+        const r2 = await fetch(GAS_URL + '?id=__test_nonexistent_999__');
+        const d2 = await r2.json();
+        const pass2 = d2.error === 'ID_NOT_FOUND' && !!d2.message;
+        tests.push({
+          name: 'GET (存在しないID) → ID_NOT_FOUND',
+          pass: pass2,
+          result: JSON.stringify(d2, null, 2)
+        });
+      } catch (e) {
+        tests.push({ name: 'GET (存在しないID)', pass: false, result: 'Error: ' + e.message });
+      }
+
+      // Test 3: POST without id -> ID_REQUIRED
+      try {
+        const r3 = await fetch(GAS_URL, {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/x-www-form-urlencoded' },
+          body: ''
+        });
+        const d3 = await r3.json();
+        const pass3 = d3.success === false && d3.error === 'ID_REQUIRED';
+        tests.push({
+          name: 'POST (idなし) → ID_REQUIRED',
+          pass: pass3,
+          result: JSON.stringify(d3, null, 2)
+        });
+      } catch (e) {
+        tests.push({ name: 'POST (idなし)', pass: false, result: 'Error: ' + e.message });
+      }
+
+      // Test 4: POST with non-existent id -> ID_NOT_FOUND
+      try {
+        const r4 = await fetch(GAS_URL, {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/x-www-form-urlencoded' },
+          body: 'id=__test_nonexistent_999__'
+        });
+        const d4 = await r4.json();
+        const pass4 = d4.success === false && d4.error === 'ID_NOT_FOUND';
+        tests.push({
+          name: 'POST (存在しないID) → ID_NOT_FOUND',
+          pass: pass4,
+          result: JSON.stringify(d4, null, 2)
+        });
+      } catch (e) {
+        tests.push({ name: 'POST (存在しないID)', pass: false, result: 'Error: ' + e.message });
+      }
+
+      // Render results
+      const passed = tests.filter(t => t.pass).length;
+      results.innerHTML = `
+        <h2>結果: ${passed}/${tests.length} 成功</h2>
+        ${tests.map(t => `
+          <div class="test ${t.pass ? 'pass' : 'fail'}">
+            <strong>${t.pass ? '✓' : '✗'} ${t.name}</strong>
+            <pre>${t.result}</pre>
+          </div>
+        `).join('')}
+      `;
+
+      return { passed, total: tests.length, tests };
+    }
+
+    document.getElementById('runTests').addEventListener('click', runTests);
+
+    // Expose for Playwright
+    window.runApiTests = runTests;
+  </script>
+</body>
+</html>

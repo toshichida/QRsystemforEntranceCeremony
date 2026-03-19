@@ -1,0 +1,77 @@
+<!DOCTYPE html>
+<html>
+<head>
+  <base target="_top">
+  <style>
+    body { font-family: sans-serif; padding: 16px; }
+    label { display: block; margin-top: 12px; font-weight: bold; }
+    input, textarea { width: 100%; padding: 6px; margin-top: 4px; box-sizing: border-box; }
+    textarea { min-height: 200px; }
+    button { margin-top: 16px; padding: 8px 24px; cursor: pointer; }
+    .buttons { margin-top: 20px; }
+  </style>
+</head>
+<body>
+  <label>送信者名</label>
+  <input type="text" id="senderName" />
+
+  <label>返信先アドレス</label>
+  <input type="email" id="replyTo" />
+
+  <label>返信先名</label>
+  <input type="text" id="replyToName" />
+
+  <label>CCアドレス</label>
+  <input type="text" id="cc" placeholder="複数はカンマ区切り" />
+
+  <label>件名</label>
+  <input type="text" id="subject" placeholder="入学式受付のご案内（4月2日）" />
+
+  <label>一斉送信メール本文（HTML形式）</label>
+  <textarea id="body" placeholder="差し込み変数: {{name}}, {{studentNumber}}, {{studentName}}, {{interpreterNeeded}}, {{qrCode}}"></textarea>
+
+  <div class="buttons">
+    <button onclick="loadDefault()">デフォルトテンプレートを読み込む</button>
+    <button onclick="saveSettings()">保存</button>
+    <button onclick="google.script.host.close()">閉じる</button>
+  </div>
+
+  <script>
+    document.addEventListener('DOMContentLoaded', function() {
+      google.script.run.withSuccessHandler(function(settings) {
+        if (settings) {
+          document.getElementById('senderName').value = settings['送信者名'] || '';
+          document.getElementById('replyTo').value = settings['返信先アドレス'] || '';
+          document.getElementById('replyToName').value = settings['返信先名'] || '';
+          document.getElementById('cc').value = settings['CCアドレス'] || '';
+          document.getElementById('subject').value = settings['件名'] || '';
+          document.getElementById('body').value = settings['一斉送信メール本文'] || '';
+        }
+      }).getMailSettings();
+    });
+
+    function loadDefault() {
+      google.script.run.withSuccessHandler(function(body) {
+        document.getElementById('body').value = body;
+      }).getDefaultMailBody();
+    }
+
+    function saveSettings() {
+      const settings = {
+        '送信者名': document.getElementById('senderName').value,
+        '返信先アドレス': document.getElementById('replyTo').value,
+        '返信先名': document.getElementById('replyToName').value,
+        'CCアドレス': document.getElementById('cc').value,
+        '件名': document.getElementById('subject').value,
+        '一斉送信メール本文': document.getElementById('body').value
+      };
+      google.script.run
+        .withSuccessHandler(function() {
+          alert('保存しました。');
+          google.script.host.close();
+        })
+        .saveMailSettings(settings);
+    }
+  </script>
+</body>
+</html>

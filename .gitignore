@@ -1,0 +1,50 @@
+# ===========================================
+# QRコード受付システム - .gitignore
+# GitHubにプッシュすべきでないファイルを除外
+# ===========================================
+
+# --- Clasp / GAS ---
+# scriptId はプロジェクト固有。他者が誤って同じGASにpushするのを防ぐ
+.clasp.json
+
+# --- 開発環境・IDE ---
+.DS_Store
+.DS_Store?
+._*
+Thumbs.db
+*.swp
+*.swo
+*~
+.idea/
+.vscode/
+*.sublime-*
+
+# --- Node.js（使用する場合）---
+node_modules/
+npm-debug.log*
+yarn-debug.log*
+yarn-error.log*
+.pnpm-debug.log*
+
+# --- ログ・一時ファイル ---
+*.log
+.playwright-mcp/
+.cursor/
+
+# --- 環境変数・機密情報 ---
+.env
+.env.local
+.env.*.local
+*.pem
+secrets.json
+
+# --- ビルド成果物 ---
+dist/
+build/
+*.min.js.map
+
+# --- 一時・作業用ファイル ---
+コード.js
+*.tmp
+*.temp
+.cache/

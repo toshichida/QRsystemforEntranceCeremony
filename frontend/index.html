@@ -1,0 +1,58 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>QRコード受付システム - 入学式</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Noto+Sans+JP:wght@400;500;600;700&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="css/style.css">
+  <script src="https://unpkg.com/html5-qrcode@2.3.8/html5-qrcode.min.js"></script>
+</head>
+<body>
+  <div class="container">
+    <header class="header">
+      <h1>QRコード受付</h1>
+      <p class="subtitle">入学式 受付システム</p>
+    </header>
+
+    <main class="main">
+      <section class="camera-section">
+        <div id="qr-reader" class="qr-reader"></div>
+        <div class="camera-controls">
+          <label for="camera-select">カメラ選択:</label>
+          <select id="camera-select" aria-label="カメラ選択">
+            <option value="">読み込み中...</option>
+          </select>
+        </div>
+        <p id="camera-status" class="status-message"></p>
+      </section>
+
+      <section class="result-section">
+        <div id="participant-info" class="participant-info hidden">
+          <h2>参加者情報</h2>
+          <dl id="participant-details"></dl>
+          <p id="checkin-status" class="checkin-status"></p>
+        </div>
+        <div id="error-message" class="error-message hidden"></div>
+      </section>
+
+      <section class="settings-section">
+        <details>
+          <summary>表示項目のカスタマイズ</summary>
+          <div id="display-settings" class="display-settings"></div>
+        </details>
+      </section>
+    </main>
+
+    <footer class="footer">
+      <p>入学式受付システム</p>
+    </footer>
+  </div>
+
+  <script src="js/api-client.js"></script>
+  <script src="js/qr-scanner.js"></script>
+  <script src="js/app.js"></script>
+</body>
+</html>
